@@ -32,13 +32,23 @@ module "blog_vpc" {
   }
 }
 
-
 resource "aws_instance" "blog" {
   ami                    = data.aws_ami.app_ami.id
   instance_type          = var.instance_type
   vpc_security_group_ids = [module.blog_sg.id]
   
   subnet_id = module.blog_vpc.public_subnets[0]
+  
+  associate_public_ip_address = true
+  user_data_replace_on_change = true
+  depends_on                  = [module.blog_vpc]
+
+  user_data = <<-EOF
+    #!/bin/bash
+    dnf install -y httpd
+    echo "Hello from Terraform" > /var/www/html/index.html
+    systemctl enable --now httpd
+  EOF
 
   tags = {
     Name = "HelloWorld"
@@ -72,7 +82,7 @@ module "blog_alb" {
   security_groups = [module.blog_sg.id]
 
   listeners = {
-    bloh-http = {
+    blog-http = {
       port     = 80
       protocol = "HTTP"
       forward = {
@@ -80,6 +90,8 @@ module "blog_alb" {
       }
     }
   }
+
+  enable_deletion_protection = false
 
   tags = {
     Environment = "dev"

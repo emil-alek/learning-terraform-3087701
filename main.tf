@@ -46,7 +46,7 @@ resource "aws_instance" "blog" {
   user_data = <<-EOF
     #!/bin/bash
     dnf install -y httpd
-    echo "Hello from Terraform" > /var/www/html/index.html
+    echo "Hello from Terraform!" > /var/www/html/index.html
     systemctl enable --now httpd
   EOF
 
